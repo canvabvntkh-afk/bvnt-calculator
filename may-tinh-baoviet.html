@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Máy tính cơ bản</title>
+  <style>
+    :root{
+      --bg: #f7f7fb;
+      --card:#ffffff;
+      --text:#0b0b0f;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --accent:#0072CE;           /* Bảo Việt blue */
+      --accent-strong:#005FA5;    /* Hover/darken */
+      --key:#ffffff;
+      --key-border:#e5e7eb;
+      --key-ops:#0072CE;          /* Nút toán học */
+      --key-ops-text:#ffffff;
+      --shadow: 0 10px 30px rgba(2,6,23,.08);
+    }
+    .dark{
+      --bg:#0b0b0f;
+      --card:#0f1115;
+      --text:#f3f4f6;
+      --muted:#9ca3af;
+      --border:#1f2937;
+      --accent:#0072CE;
+      --accent-strong:#005FA5;
+      --key:#0f1115;
+      --key-border:#1f2937;
+      --key-ops:#0072CE;
+      --key-ops-text:#ffffff;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji","Segoe UI Emoji"; background:var(--bg); color:var(--text); display:flex; align-items:center; justify-content:center; padding:24px}
+    .wrap{width:100%; max-width: 430px; position:relative}
+
+    .top-actions{position:absolute; right:0; top:-6px; display:flex; gap:8px}
+    .icon-btn{border:1px solid var(--border); background:var(--card); color:var(--text); padding:8px; border-radius:999px; box-shadow:var(--shadow); cursor:pointer}
+    .icon-btn svg{width:18px; height:18px; display:block}
+
+    .card{background:var(--card); border:1px solid var(--border); border-radius:24px; box-shadow:var(--shadow); padding:18px}
+    .display{min-height:64px; word-wrap:break-word; text-align:right; font-weight:700; font-size:28px}
+    .preview{height:20px; text-align:right; color:var(--muted); font-size:13px; margin-top:4px; transition:opacity .18s ease, transform .18s ease}
+
+    .grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-top:14px}
+    .key{border:1px solid var(--key-border); background:var(--key); border-radius:16px; padding:14px; font-weight:600; font-size:18px; cursor:pointer; box-shadow:var(--shadow); user-select:none; transition:transform .05s ease, box-shadow .12s ease, background .15s}
+    .key:active{transform:translateY(1px)}
+    .key:hover{box-shadow: 0 6px 20px rgba(2,6,23,.06)}
+    .key.ops{background:var(--key-ops); color:var(--key-ops-text)}
+    .key.eq{background:var(--accent); color:#fff}
+    .key.eq:hover{background:var(--accent-strong)}
+    .key.wide{grid-column:span 2}
+
+    .result{margin-top:16px; text-align:right}
+    .result .label{color:var(--muted); font-size:13px}
+    .result .value{font-weight:800; font-size:30px}
+
+    .history{margin-top:14px; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:12px}
+    .history .head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-weight:700}
+    .hlist{max-height:220px; overflow:auto; margin:0; padding:0; list-style:none}
+    .hitem{border:1px solid var(--border); border-radius:12px; padding:10px; margin:8px 0; background:var(--card); cursor:pointer}
+    .hitem:hover{background:rgba(0,114,206,.08)}
+    .hint{margin-top:12px; text-align:center; color:var(--muted); font-size:12px}
+
+    .muted-link{color:var(--accent); text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-actions">
+      <button class="icon-btn" id="toggleTheme" title="Chuyển chế độ sáng/tối" aria-label="Chuyển chế độ sáng/tối">
+        <!-- Sun/Moon -->
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+      <button class="icon-btn" id="toggleHistory" title="Mở lịch sử" aria-label="Mở lịch sử">
+        <!-- History icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v5h5"></path>
+          <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path>
+          <path d="M12 7v5l3 3"></path>
+        </svg>
+      </button>
+    </div>
+
+    <h2 style="text-align:center; margin-bottom:12px; color:var(--accent); font-weight:800">Máy tính Bảo Việt Nhân thọ</h2>
+
+    <div class="card">
+      <div id="expr" class="display" aria-live="polite">Nhập phép tính…</div>
+      <div id="preview" class="preview"></div>
+
+      <div class="grid" role="group" aria-label="Bàn phím máy tính">
+        <button class="key" id="backspace" aria-label="Xóa 1 ký tự">
+          <span style="display:flex;align-items:center;gap:6px;justify-content:center">
+            <!-- delete icon -->
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h6l4-4h8v20h-8l-4-4H3z"/><path d="M10 12h8"/></svg>
+            Xóa
+          </span>
+        </button>
+        <button class="key" id="clear" aria-label="Xóa tất cả">C</button>
+        <button class="key" id="sign" aria-label="Đổi dấu">±</button>
+        <button class="key ops" data-op="/">/</button>
+
+        <button class="key" data-key="7">7</button>
+        <button class="key" data-key="8">8</button>
+        <button class="key" data-key="9">9</button>
+        <button class="key ops" data-op="*">*</button>
+
+        <button class="key" data-key="4">4</button>
+        <button class="key" data-key="5">5</button>
+        <button class="key" data-key="6">6</button>
+        <button class="key ops" data-op="-">-</button>
+
+        <button class="key" data-key="1">1</button>
+        <button class="key" data-key="2">2</button>
+        <button class="key" data-key="3">3</button>
+        <button class="key ops" data-op="+">+</button>
+
+        <button class="key wide" data-key="0">0</button>
+        <button class="key" id="decimal" aria-label="Dấu phẩy thập phân">,</button>
+        <button class="key eq" id="equals" aria-label="Bằng">=</button>
+      </div>
+
+      <div id="resultWrap" class="result" hidden>
+        <div class="label">Kết quả</div>
+        <div id="result" class="value"></div>
+      </div>
+    </div>
+
+    <div id="history" class="history" hidden>
+      <div class="head">
+        <span>Lịch sử</span>
+        <button class="muted-link" id="clearHistory">Xóa lịch sử</button>
+      </div>
+      <ul id="hlist" class="hlist"></ul>
+    </div>
+
+    <div class="hint">Gõ 0–9, + − × ÷, Enter (=), Backspace để xóa, Esc để làm mới.</div>
+  </div>
+
+  <script>
+    // ===== Helpers: tokenize -> RPN -> evaluate =====
+    const isOp = (c) => ['+','-','*','/'].includes(c);
+    const prec = { '+':1, '-':1, '*':2, '/':2 };
+
+    function tokenize(expr){
+      const t=[]; let num="";
+      for(let i=0;i<expr.length;i++){
+        const ch=expr[i];
+        if((ch>='0'&&ch<='9')||ch==='.'){
+          num+=ch;
+        }else if(isOp(ch)){
+          if(num){t.push(num); num="";}
+          // unary minus
+          if(ch==='-' && (t.length===0 || isOp(t[t.length-1]))){
+            num='-';
+          }else{
+            t.push(ch);
+          }
+        }else if(ch===' '){
+          continue;
+        }
+      }
+      if(num) t.push(num);
+      return t;
+    }
+
+    function toRPN(tokens){
+      const out=[], ops=[];
+      for(const tk of tokens){
+        if(!isNaN(Number(tk))){ out.push(tk); }
+        else if(isOp(tk)){
+          while(ops.length && isOp(ops[ops.length-1]) && prec[ops[ops.length-1]]>=prec[tk]){
+            out.push(ops.pop());
+          }
+          ops.push(tk);
+        }
+      }
+      while(ops.length) out.push(ops.pop());
+      return out;
+    }
+
+    function evalRPN(rpn){
+      const st=[];
+      for(const tk of rpn){
+        if(!isNaN(Number(tk))) st.push(Number(tk));
+        else if(isOp(tk)){
+          const b=st.pop(); const a=st.pop();
+          if(a===undefined||b===undefined) return NaN;
+          let v=0;
+          switch(tk){
+            case '+': v=a+b; break;
+            case '-': v=a-b; break;
+            case '*': v=a*b; break;
+            case '/': if(b===0) return Infinity; v=a/b; break;
+          }
+          st.push(v);
+        }
+      }
+      return st.length===1? st[0]: NaN;
+    }
+
+    function safeEvaluate(ex){
+      const tokens = tokenize(ex);
+      if(tokens.length===0) return "";
+      const last = tokens[tokens.length-1];
+      let tks = tokens;
+      if(isOp(last)) tks = tokens.slice(0,-1);
+      if(tks.length===0) return "";
+      const val = evalRPN(toRPN(tks));
+      if(!isFinite(val)) return "Không thể chia cho 0";
+      if(isNaN(val)) return "";
+      return val;
+    }
+
+    function formatNumber(n){
+      if(n===""||n==null) return "";
+      if(typeof n==="string") return n;
+      const rounded = Math.round((n + Number.EPSILON) * 1e12)/1e12;
+      try{ return new Intl.NumberFormat('vi-VN').format(rounded); }catch(e){ return String(rounded); }
+    }
+
+    // ===== DOM & State =====
+    const exprEl = document.getElementById('expr');
+    const prevEl = document.getElementById('preview');
+    const resultWrap = document.getElementById('resultWrap');
+    const resultEl = document.getElementById('result');
+    const historyBox = document.getElementById('history');
+    const hlist = document.getElementById('hlist');
+
+    let expr = "";
+    let result = "";
+    let history = [];// {expr, result}
+
+    function render(){
+      exprEl.textContent = expr || 'Nhập phép tính…';
+      const preview = safeEvaluate(expr);
+      prevEl.textContent = preview!==""? '= ' + (typeof preview==='number'? formatNumber(preview): preview): '';
+      if(result!==""){
+        resultWrap.hidden = false;
+        resultEl.textContent = formatNumber(result);
+      } else {
+        resultWrap.hidden = true;
+      }
+    }
+
+    function getLastNumber(s){
+      const m = s.match(/(-?)(\d+\.?\d*)$/);
+      return m? m[0]: '';
+    }
+    function findLastNumberStart(s){
+      const m = s.match(/(-?)(\d+\.?\d*)$/);
+      return m? s.lastIndexOf(m[0]) : -1;
+    }
+
+    function handleDigit(ch){
+      if(ch==='.'){
+        const last = getLastNumber(expr);
+        if(last.includes('.')) return;
+        if(last==='' || /[+\-*/]$/.test(expr)){
+          expr += '0.'; render(); return;
+        }
+      }
+      if(/^(?:|[+\-*/])0$/.test(expr)){
+        expr = expr.slice(0,-1) + ch; render(); return;
+      }
+      expr += ch; render();
+    }
+
+    function handleOp(op){
+      if(expr==='' && op==='-'){ expr='-'; render(); return; }
+      if(/[+\-*/]$/.test(expr)) expr = expr.slice(0,-1) + op;
+      else if(expr!=='') expr += op;
+      render();
+    }
+
+    function toggleSign(){
+      if(!expr) return;
+      const i = findLastNumberStart(expr);
+      if(i===-1) return;
+      const ln = expr.slice(i);
+      if(ln.startsWith('-')) expr = expr.slice(0,i) + ln.slice(1);
+      else expr = expr.slice(0,i) + '-' + ln;
+      render();
+    }
+
+    function doBackspace(){ expr = expr.slice(0,-1); render(); }
+    function clearAll(){ expr=''; result=''; render(); }
+
+    function doEqual(){
+      const val = safeEvaluate(expr);
+      if(val === 'Không thể chia cho 0'){ result = val; render(); return; }
+      if(val === '') return;
+      result = val; render();
+      history.unshift({expr, result: val});
+      if(history.length>20) history.pop();
+      drawHistory();
+    }
+
+    function drawHistory(){
+      hlist.innerHTML = '';
+      if(history.length===0){ hlist.innerHTML = '<li class="hitem" aria-disabled="true">Chưa có phép tính nào.</li>'; return; }
+      history.forEach((it, idx)=>{
+        const li=document.createElement('li');
+        li.className='hitem';
+        li.innerHTML = `<div style="font-size:12px; color:var(--muted)">${it.expr}</div><div style="font-weight:700">${formatNumber(it.result)}</div>`;
+        li.addEventListener('click', ()=>{ expr = String(it.result); result=''; render(); historyBox.hidden = true; });
+        hlist.appendChild(li);
+      });
+    }
+
+    // ===== Wire buttons =====
+    document.querySelectorAll('[data-key]').forEach(btn=>{
+      btn.addEventListener('click', ()=> handleDigit(btn.getAttribute('data-key')));
+    });
+    document.querySelectorAll('[data-op]').forEach(btn=>{
+      btn.addEventListener('click', ()=> handleOp(btn.getAttribute('data-op')));
+    });
+    document.getElementById('decimal').addEventListener('click', ()=> handleDigit('.'));
+    document.getElementById('equals').addEventListener('click', doEqual);
+    document.getElementById('clear').addEventListener('click', clearAll);
+    document.getElementById('backspace').addEventListener('click', doBackspace);
+    document.getElementById('sign').addEventListener('click', toggleSign);
+
+    // Keyboard
+    window.addEventListener('keydown', (e)=>{
+      const k=e.key;
+      if((k>='0'&&k<='9')||k==='.'||k===','){ e.preventDefault(); handleDigit(k===','?'.':k); }
+      else if(['+','-','*','/'].includes(k)){ e.preventDefault(); handleOp(k); }
+      else if(k==='Enter' || k==='='){ e.preventDefault(); doEqual(); }
+      else if(k==='Backspace'){ e.preventDefault(); doBackspace(); }
+      else if(k==='Escape'){ e.preventDefault(); clearAll(); }
+    });
+
+    // History toggle
+    const toggleHistory = document.getElementById('toggleHistory');
+    toggleHistory.addEventListener('click', ()=>{
+      historyBox.hidden = !historyBox.hidden; drawHistory();
+    });
+    document.getElementById('clearHistory').addEventListener('click', ()=>{ history=[]; drawHistory(); });
+
+    // Theme toggle
+    const toggleTheme = document.getElementById('toggleTheme');
+    const themeIcon = document.getElementById('themeIcon');
+    function setTheme(dark){
+      document.body.classList.toggle('dark', dark);
+      // swap sun/moon
+      if(dark){
+        themeIcon.innerHTML = '<path d="M21.64 13a9 9 0 1 1-10.63-10.63 9 9 0 0 0 10.63 10.63z"/>';
+      } else {
+        themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      }
+      localStorage.setItem('calc-dark', dark? '1':'0');
+    }
+    toggleTheme.addEventListener('click', ()=> setTheme(!document.body.classList.contains('dark')));
+    setTheme(localStorage.getItem('calc-dark')==='1');
+
+    // First render
+    render();
+  </script>
+</body>
+</html>
